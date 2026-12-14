@@ -12,7 +12,7 @@ import { JwtService } from '@nestjs/jwt';
 import { REDIS_CACHE } from '#/cache/redis/cache.redis.token.js';
 import type { Cache } from 'cache-manager';
 import { DrizzleService } from '#/drizzle/drizzle.service.js';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { user_sessions } from '#/generated/drizzle/schema.js';
 import { SQL_NOW } from '#/drizzle/drizzle.constants.js';
 

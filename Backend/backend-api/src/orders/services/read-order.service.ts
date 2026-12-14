@@ -352,14 +352,11 @@ export class ReadOrderService {
         cancelled_reason: item.cancelled_reason,
         estimated_delivery_date: item.estimated_delivery_date,
         wholesaler_snapshot: item.wholesaler_snapshot as
-          | IWholesalerSnapshot
-          | undefined,
+          IWholesalerSnapshot | undefined,
         retailer_snapshot: item.retailer_snapshot as
-          | IRetailerSnapshot
-          | undefined,
+          IRetailerSnapshot | undefined,
         shipping_address_snapshot: item.shipping_address_snapshot as
-          | IShippingAddressSnapshot
-          | undefined,
+          IShippingAddressSnapshot | undefined,
         id: item.id,
         order_number: item.order_number,
       })),

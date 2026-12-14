@@ -6,10 +6,7 @@ import {
   TagsUuid,
 } from '#/utils/typia/validators/auth.validator.js';
 import { TagsNotBlank } from '#/utils/typia/tags/string.tag.js';
-import {
-  TagsBCP47Language,
-  TagsLanguage,
-} from '#/utils/typia/validators/language.validator.js';
+import { TagsLanguage } from '#/utils/typia/validators/language.validator.js';
 import { isObject } from '#/utils/is.utils.js';
 import { cleanString } from '#/utils/string.util.js';
 import { IRequestBodyValidator } from '#/utils/typia/typia-type.js';

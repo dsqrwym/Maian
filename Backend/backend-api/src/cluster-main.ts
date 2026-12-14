@@ -23,7 +23,6 @@ BigInt.prototype.toJSON = function (this: bigint): string {
 
 import * as os from 'node:os';
 import cluster from 'node:cluster';
-import { bootstrap } from '#/bootstrap.js';
 
 const numWorkers =
   Number(process.env.CLUSTER_INSTANCES) || Math.max(1, os.cpus().length - 1);
@@ -50,15 +49,17 @@ if (cluster.isPrimary) {
   });
 } else {
   const workerName = `Cluster Worker ${process.pid}`;
-  bootstrap()
-    .then(() => {
-      console.log(
-        `[${workerName}]: Worker started, PID ${process.pid} is running`,
-      );
-    })
+  void import('#/bootstrap.js')
+    .then(({ bootstrap }) =>
+      bootstrap().then(() => {
+        console.log(
+          `[${workerName}]: Worker started, PID ${process.pid} is running`,
+        );
+      }),
+    )
     .catch((error) => {
       console.error(
-        `[${mainName}]: Bootstrap failed: ${JSON.stringify(error)}`,
+        `[${workerName}]: Bootstrap failed: ${JSON.stringify(error)}`,
       );
       process.exit(1);
     });

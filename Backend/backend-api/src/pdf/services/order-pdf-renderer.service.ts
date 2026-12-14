@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Readable } from 'node:stream';
 import pdfMake from 'pdfmake';
 import {
   ORDER_PDF_ALLOWED_FONT_PATHS,

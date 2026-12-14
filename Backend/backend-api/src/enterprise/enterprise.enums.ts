@@ -1,5 +1,3 @@
-import { UserRole } from '#/generated/drizzle/enums.js';
-
 export enum EmployeeSortByFields {
   USER_ID = 'user_id',
   FirstName = 'first_name',

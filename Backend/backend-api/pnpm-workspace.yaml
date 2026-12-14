@@ -10,7 +10,7 @@ allowBuilds:
   unrs-resolver: true
 overrides:
   # 必须与 @nestjs/platform-fastify 精确锁定的版本一致，否则会装上两份 fastify，导致类型增强失效
-  "fastify": "5.11.3"
+  "fastify": "5.12.8"
   "html-minifier": "npm:html-minifier-terser@^6.1.0"
   "hono": "^4.11.4"
   "diff": "^8.0.3"
@@ -31,3 +31,5 @@ onlyBuiltDependencies:
   - prisma
   - sharp
   - unrs-resolver
+minimumReleaseAgeExclude:
+  - nodemailer@10.6.7

@@ -7,6 +7,7 @@ window.onload = function () {
     dom_id: '#swagger-ui',
     deepLinking: true,
     disableSearch: true,
+    displayRequestDuration: true,
     presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
     plugins: [SwaggerUIBundle.plugins.DownloadUrl],
     layout: 'StandaloneLayout',

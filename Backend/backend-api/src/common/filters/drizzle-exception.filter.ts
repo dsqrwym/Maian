@@ -1,7 +1,7 @@
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  Catch,
+  ExceptionFilter,
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
@@ -29,7 +29,7 @@ export class DrizzleExceptionFilter implements ExceptionFilter {
     const request = host.switchToHttp().getRequest<FastifyRequest>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Database error';
+    let message: string;
 
     // Unpack driver error if wrapped inside DrizzleError
     let dbError: Error = exception;
