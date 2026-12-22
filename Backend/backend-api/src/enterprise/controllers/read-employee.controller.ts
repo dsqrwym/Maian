@@ -12,10 +12,11 @@ import { RolesAllowed } from '#/common/guards/decorator/roles-allowed.decorator.
 import { UserRole, UserStatus } from '#/generated/drizzle/enums.js';
 import { ReadEmployeeService } from '#/enterprise/services/read-employee.service.js';
 import { PaginationMetaDto } from '#/utils/dto/pagination.dto.js';
+import { RolesGuard } from '#/common/guards/roles.guard.js';
 
 @ApiTags('Employee Management')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @RolesAllowed(UserRole.WHOLESALER)
 @Controller('employees')
 /**

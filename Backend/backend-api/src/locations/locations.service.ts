@@ -56,7 +56,7 @@ export class LocationsService {
       .from(currencies)
       .where(eq(currencies.iso_numeric, isoNumeric));
 
-    if (!currency) {
+    if (currency.length === 0) {
       throw new NotFoundException('Currency not found');
     }
     return currency;

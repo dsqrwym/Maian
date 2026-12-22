@@ -17,7 +17,7 @@ export interface IFindWholesalerQueryDto extends IPaginationQueryDto {
 
   company_type?: SpanishCompanyType;
 
-  orderBy?: WholesalerSortField & tags.Example<WholesalerSortField>;
+  orderBy?: WholesalerSortField & tags.Example<'display_name'>;
 
   orderDir?: TagsSortOrder;
 }

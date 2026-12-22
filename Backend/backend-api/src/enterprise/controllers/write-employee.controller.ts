@@ -17,6 +17,7 @@ import {
   validateIUpdateEmployee,
 } from '#/enterprise/dto/update-employee.dto.js';
 import { TagsUuid } from '#/utils/typia/validators/auth.validator.js';
+import { RolesGuard } from '#/common/guards/roles.guard.js';
 
 /**
  * Controller for creating different types of employee accounts
@@ -29,7 +30,7 @@ import { TagsUuid } from '#/utils/typia/validators/auth.validator.js';
  */
 @ApiTags('Employee Management')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @RolesAllowed(UserRole.WHOLESALER)
 @Throttle({ default: { limit: 5, ttl: minutes(1) } })
 @Controller('employees')

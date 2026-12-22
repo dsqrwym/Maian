@@ -21,6 +21,7 @@
     // Set the JavaScript language version for emitted JavaScript / 指定 ECMAScript 目标版本
     // Options: 'ES3' (default), 'ES5', 'ES6'/'ES2015', 'ES2016', 'ES2017', 'ES2018', 'ES2019', 'ES2020', 'ES2021', 'ES2022', 'ESNext'
     //"target": "ES2023", // 编译后的 JavaScript 将符合 ES2023 标准
+    "target": "ES2023", // 显式指定目标版本（TypeScript 7 默认 esnext；NestJS 12 ESM 模板使用 ES2023）
     // Generate source map files / 生成 source map 文件
     "sourceMap": true, // 生成对应的 .map 文件，用于调试
     // Enable all strict type checking options / 启用所有严格类型检查选项
@@ -64,8 +65,13 @@
     "rootDir": ".",
     "plugins": [
       {
-        "transform": "@nestia/core/lib/transform",
-        "functional": true,
+        // typia 由 @nestia/core 的原生 transform 组合；此占位项供检查 plugin 数组的工具识别
+        "transform": "typia/lib/transform",
+        "enabled": false
+      },
+      {
+        // ttsc 会自动发现 @nestia/core 的原生 transform；这里只覆盖 validate/stringify 选项
+        "transform": "@nestia/core/native/transform.cjs",
         /**
          * Validate request body.
          *
@@ -88,13 +94,8 @@
          *   - null: Just use JSON.stringify() function, without boosting
          */
         "stringify": "stringify"
-      },
-      {
-        //"transform": "@nestia/sdk/lib/transform" //运行时的生成 swagger 会展开所有输入导致编译后的 .js 文件非常大， 所以只在需要生成时开启
-      },
-      {
-        "transform": "typia/lib/transform"
       }
+      // 注意：不要在正常构建时启用 @nestia/sdk/lib/transform，运行时的生成 swagger 会展开所有输入导致编译后的 .js 文件非常大，所以只在需要生成时开启
     ]
   }
 }

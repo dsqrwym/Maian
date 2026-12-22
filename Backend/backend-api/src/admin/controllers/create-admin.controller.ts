@@ -10,6 +10,7 @@ import { RolesAllowed } from '#/common/guards/decorator/roles-allowed.decorator.
 import { UserRole } from '#/generated/drizzle/enums.js';
 import { TypedBody } from '#/utils/typia/typed-body.typia.js';
 import { TypedRoute } from '@nestia/core';
+import { RolesGuard } from '#/common/guards/roles.guard.js';
 
 /**
  * Controller for creating new admin users
@@ -20,7 +21,7 @@ import { TypedRoute } from '@nestia/core';
  */
 @ApiTags('Admin Management')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @RolesAllowed(UserRole.SUPERADMIN)
 @Controller('create')
 export class CreateAdminController {
