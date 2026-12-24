@@ -12,7 +12,7 @@ import maian.shared.generated.resources.field_telephone_placeholder
 import maian.shared.generated.resources.phone_hint_invalid_with_format
 import org.dsqrwym.shared.ui.components.progressindicators.CheckingTrailingIcon
 import org.dsqrwym.shared.ui.viewmodels.phone.SharedPhoneNumberViewModel
-import org.dsqrwym.shared.util.formatter.PhoneNumberVisualTransformation
+import org.dsqrwym.shared.util.formatter.PhoneNumberOutputTransformation
 import org.dsqrwym.shared.util.formatter.asString
 import org.dsqrwym.shared.util.platform.getPlatformDeviceInfo
 import org.jetbrains.compose.resources.stringResource
@@ -29,6 +29,10 @@ fun OutlinedPhoneNumberField(
 
     LaunchedEffect(Unit) {
         region = phoneNumberViewModel.getDetectRegion()
+    }
+
+    val outputTransformation = remember(region) {
+        PhoneNumberOutputTransformation(phoneNumberViewModel.phoneNumberUtil, region)
     }
 
     MyOutlinedTextField(
@@ -49,7 +53,7 @@ fun OutlinedPhoneNumberField(
         trailingIcon = { CheckingTrailingIcon(if (phoneNumberViewModel.isOptional && phoneNumberViewModel.phoneNumber.isBlank()) false else phoneNumberViewModel.isValidating) },
         labelText = stringResource(SharedRes.string.field_telephone_label),
         placeholderText = stringResource(SharedRes.string.field_telephone_placeholder),
-        visualTransformation = PhoneNumberVisualTransformation(phoneNumberViewModel.phoneNumberUtil, region),
+        outputTransformation = outputTransformation,
         keyBordType = KeyboardType.Phone,
         imeAction = imeAction,
         onImeAction = onImeAction

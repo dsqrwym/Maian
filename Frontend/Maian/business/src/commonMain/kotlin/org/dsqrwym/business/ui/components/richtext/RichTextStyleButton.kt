@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.FormatColorFill
@@ -245,9 +247,27 @@ fun HexColorField(
         }
     }
 
+    val hexInputTransformation = remember {
+        InputTransformation {
+            // 从后往前删除非法字符与超长字符，保留其余文本与光标位置（避免整体 replace 导致光标跳到末尾）
+            val proposed = asCharSequence()
+            for (index in proposed.length - 1 downTo 0) {
+                val char = proposed[index]
+                val allowed = char in '0'..'9' ||
+                    char in 'a'..'f' ||
+                    char in 'A'..'F' ||
+                    (char == '#' && index == 0)
+                if (!allowed || index >= 7) {
+                    delete(index, index + 1)
+                }
+            }
+        }
+    }
+
     MyOutlinedTextField(
         modifier = modifier.widthIn(max = 150.dp),
         value = text,
+        inputTransformation = hexInputTransformation,
         onValueChange = { newValue ->
             // 长度限制
             if (newValue.length > 7) return@MyOutlinedTextField

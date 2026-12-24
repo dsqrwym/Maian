@@ -44,7 +44,7 @@ import com.patrykandpatrick.vico.compose.pie.PieChartHost
 import com.patrykandpatrick.vico.compose.pie.PieSize
 import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
 import com.patrykandpatrick.vico.compose.pie.data.PieValueFormatter
-import com.patrykandpatrick.vico.compose.pie.data.pieSeries
+import com.patrykandpatrick.vico.compose.pie.data.pieModel
 import com.patrykandpatrick.vico.compose.pie.rememberPieChart
 import maian.shared.generated.resources.SharedRes
 import maian.shared.generated.resources.order_status_accepted
@@ -123,7 +123,7 @@ internal fun OrderStatusChart(data: DashboardResponse) {
     val modelProducer = remember { PieChartModelProducer() }
     LaunchedEffect(entries) {
         modelProducer.runTransaction {
-            pieSeries { series(entries.map { it.value }) }
+            pieModel { series(entries.map { it.value }) }
         }
     }
 

@@ -1,5 +1,4 @@
 
-import com.android.build.api.dsl.LibraryExtension
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -8,7 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // ---------------------------
 plugins {
     alias(libs.plugins.kotlinMultiplatform)     // Kotlin多平台支持
-    alias(libs.plugins.androidLibrary)          // 用来表明自己是Android库模块插件
+    alias(libs.plugins.android.kotlin.multiplatform.library) // Android KMP 库插件
     alias(libs.plugins.composeMultiplatform)    // Compose跨平台UI框架
     alias(libs.plugins.composeCompiler)         // Compose编译器集成
     alias(libs.plugins.kotlinxSerialization)
@@ -19,13 +18,33 @@ plugins {
 // ---------------------------
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcontext-parameters")
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
-
     // Android目标配置
-    androidTarget {
+    android {
+        namespace = "org.dsqrwym.shared"    // 包名唯一标识
+        compileSdk {
+            version = release(
+                libs.versions.android.compileSdk.get().toInt()
+            ) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()     // 最低支持版本
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)     // 强制使用Java 21字节码
+        }
+        androidResources {
+            enable = true
+        }
+        packaging {
+            resources {
+                // 排除冲突的元数据文件
+                excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            }
+        }
+        optimization {
+            consumerKeepRules.files(project.file("consumer-rules.pro"))
         }
     }
 
@@ -58,7 +77,7 @@ kotlin {
     // ---------------------------
     sourceSets {
         // 桌面平台专属配置
-        val desktopMain by getting
+        val desktopMain = getByName("desktopMain")
 
         nativeMain.dependencies {
             api(libs.ktor.client.darwin) // Ktor 引擎
@@ -80,22 +99,20 @@ kotlin {
         }
 
         // 公共主源码集（跨平台共享）
-        val commonMain by getting {
-            resources.srcDir("src/commonMain/composeResources")
-        }
+        val commonMain = getByName("commonMain")
+        commonMain.resources.srcDir("src/commonMain/composeResources")
 
         commonMain.dependencies {
             // Compose基础库
-            api("org.jetbrains.compose.runtime:runtime:1.12.1") // 运行时核心
+            api("org.jetbrains.compose.runtime:runtime:1.13.0") // 运行时核心
             //api(compose.runtime)         // 运行时核心
             //api("org.jetbrains.compose.runtime:runtime:1.11.0-alpha01")         // 运行时核心
-            api("org.jetbrains.compose.foundation:foundation:1.12.1")      // 基础布局组件
+            api("org.jetbrains.compose.foundation:foundation:1.13.0")      // 基础布局组件
             //api(compose.foundation)      // 基础布局组件
             //api("org.jetbrains.compose.foundation:foundation:1.11.0-alpha01")      // 基础布局组件
-            api("org.jetbrains.compose.material3:material3:1.9.0")       // Material3设计
-            api(compose.material3)       // Material3设计
+            api("org.jetbrains.compose.material3:material3:1.13.0")       // Material3设计
             //api("org.jetbrains.compose.material3:material3:1.9.0") // Material3设计.
-            api("org.jetbrains.compose.ui:ui:1.12.1")              // UI组件工具集
+            api("org.jetbrains.compose.ui:ui:1.13.0")              // UI组件工具集
             //api(compose.ui)              // UI组件工具集
             //api("org.jetbrains.compose.ui:ui:1.11.0-alpha01")              // UI组件工具集
 
@@ -103,7 +120,7 @@ kotlin {
             //api("org.jetbrains.compose.components:components-resources:1.12.1")        // 跨平台资源支持
             //api(compose.components.resources)        // 跨平台资源支持
             //api("org.jetbrains.compose.components:components-resources:1.11.0-alpha01")        // 跨平台资源支持
-            api("org.jetbrains.compose.components:components-resources:1.12.1") // 预览工具
+            api("org.jetbrains.compose.components:components-resources:1.13.0") // 预览工具
             //api(compose.components.uiToolingPreview) // 预览工具
             //api("org.jetbrains.compose.ui:ui-tooling-preview:1.11.0-alpha01") // 预览工具
 
@@ -197,7 +214,9 @@ kotlin {
 
         // 桌面平台依赖
         desktopMain.dependencies {
-            api(compose.desktop.currentOs)        // 桌面原生集成
+            api(libs.compose.ui)                  // 桌面 UI（包含全平台 Skiko 运行时）
+            api(libs.compose.foundation)
+            api(libs.compose.material)
             api(libs.kotlinx.coroutinesSwing)         // 协程Swing支持
             api(libs.jmail) // 邮箱验证
             api(libs.ktor.client.cio) // Ktor 引擎
@@ -211,59 +230,10 @@ kotlin {
         // 根据KMP官网教程 在网页端添加处理日期的跨平台库
         webMain.dependencies {
             // JS-Joda时区支持
-            api(npm("@js-joda/timezone", "2.3.0")) //项中包含对必要 npm 包的引用
+            npm("@js-joda/timezone", "2.3.0") //项中包含对必要 npm 包的引用
             api(libs.ktor.client.js) // Ktor 引擎
         }
     }
-}
-
-// ---------------------------
-// Android专属配置
-// ---------------------------
-extensions.configure<LibraryExtension>("android") {
-    namespace = "org.dsqrwym.shared"    // 包名唯一标识
-    compileSdk = libs.versions.android.compileSdk.get().toInt() // 编译SDK版本
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()     // 最低支持版本
-        testOptions.targetSdk = libs.versions.android.targetSdk.get().toInt()   // 测试目标版本
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    // 资源打包配置
-    packaging {
-        resources {
-            // 排除冲突的元数据文件
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-
-    // 构建类型配置
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = true   // 同时触发 Shrinking + Optimization + Obfuscation
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-                "consumer-rules.pro"
-            )
-        }
-    }
-
-    // Java版本兼容性
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-}
-
-// ---------------------------
-// 开发调试依赖
-// ---------------------------
-dependencies {
-    implementation(libs.ktor.client.auth)
-    //debugImplementation(compose.uiTooling) // Compose UI调试工具
-    debugImplementation(libs.ui.tooling) // Compose UI调试工具
 }
 
 // ---------------------------

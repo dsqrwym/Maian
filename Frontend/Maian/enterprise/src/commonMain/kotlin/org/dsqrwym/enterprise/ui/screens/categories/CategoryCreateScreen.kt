@@ -201,14 +201,14 @@ internal fun AddLanguageDialog(
                             tonalElevation = 1.dp
                         ) {
                             ListItem(
-                                headlineContent = { Text(language.displayName) },
                                 supportingContent = { Text(language.code) },
                                 leadingContent = {
                                     Icon(
                                         Icons.Outlined.Language,
                                         contentDescription = null
                                     )
-                                }
+                                },
+                                content = { Text(language.displayName) }
                             )
                         }
                     }

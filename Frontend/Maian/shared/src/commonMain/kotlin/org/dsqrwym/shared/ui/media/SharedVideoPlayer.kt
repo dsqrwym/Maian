@@ -273,8 +273,12 @@ private fun SharedVideoPlayerContent(
                                         style = MaterialTheme.typography.labelSmall,
 
                                         )
+                                    val sliderState = remember {
+                                        SliderState(playerState.sliderPos, 0, 0f..1000f)
+                                    }
+                                    sliderState.value = playerState.sliderPos
                                     Slider(
-                                        value = playerState.sliderPos,
+                                        state = sliderState,
                                         onValueChange = {
                                             playerState.sliderPos = it
                                             playerState.userDragging = true
@@ -283,7 +287,6 @@ private fun SharedVideoPlayerContent(
                                             playerState.userDragging = false
                                             playerState.seekTo(playerState.sliderPos)
                                         },
-                                        valueRange = 0f..1000f,
                                         modifier = Modifier.weight(1f), // 进度条占据左侧所有空间
                                     )
                                     Text(

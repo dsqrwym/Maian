@@ -1,24 +1,36 @@
-import com.android.build.api.dsl.ApplicationExtension
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinxSerialization)
 }
 
 kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xcontext-parameters")
-    }
-
-    androidTarget {
+    android {
+        namespace = "org.dsqrwym.admin"
+        compileSdk {
+            version = release(
+                libs.versions.android.compileSdk.get().toInt()
+            ) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
+        }
+        androidResources {
+            enable = true
+        }
+        packaging {
+            resources {
+                excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            }
         }
     }
 
@@ -46,62 +58,26 @@ kotlin {
     }
 
     sourceSets {
-        val androidMain by getting
+        val androidMain = getByName("androidMain")
         androidMain.dependencies {
         }
 
-        val commonMain by getting
+        val commonMain = getByName("commonMain")
         commonMain.dependencies {
             implementation(project(":shared"))
             implementation(project(":business"))
         }
-        val desktopMain by getting
+        val desktopMain = getByName("desktopMain")
         desktopMain.dependencies {
-            implementation(compose.desktop.currentOs)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material)
         }
 
         webMain.dependencies {
             //implementation(project(":shared"))
         }
     }
-}
-
-extensions.configure<ApplicationExtension>("android") {
-    namespace = "org.dsqrwym.admin"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        applicationId = "org.dsqrwym.maian.admin"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        //noinspection OldTargetApi
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
-    }
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-            signingConfig = signingConfigs.getByName("debug")
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-}
-
-dependencies {
-    debugImplementation(libs.ui.tooling)
 }
 
 compose.resources {
@@ -135,7 +111,7 @@ compose.desktop {
             optimize.set(false)
             configurationFiles.from(
                 rootProject.file("desktop-proguard-rules.pro"),
-                project.file("proguard-rules.pro")
+                project.file("admin-android/proguard-rules.pro")
             )
         }
     }

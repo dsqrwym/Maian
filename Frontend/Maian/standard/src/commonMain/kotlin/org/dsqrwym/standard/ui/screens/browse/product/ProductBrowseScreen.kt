@@ -55,6 +55,7 @@ import org.dsqrwym.shared.paging.isRefreshing
 import org.dsqrwym.shared.ui.components.buttons.SharedCloseButton
 import org.dsqrwym.shared.ui.components.buttons.SharedScannerButton
 import org.dsqrwym.shared.ui.components.dialog.SharedImageViewDialog
+import org.dsqrwym.shared.ui.components.input.SharedSearchBarInputField
 import org.dsqrwym.shared.ui.components.input.SharedSingleLinePlaceholderText
 import org.dsqrwym.shared.ui.components.product.SharedProductSortChip
 import org.dsqrwym.shared.ui.components.product.SharedProductSortDialog
@@ -126,13 +127,11 @@ fun ProductBrowseScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    SearchBarDefaults.InputField(
+                    SharedSearchBarInputField(
                         modifier = Modifier.weight(0.8f),
                         query = viewModel.searchText,
                         onQueryChange = viewModel::updateSearchText,
                         onSearch = { viewModel.submitSearch() },
-                        expanded = false,
-                        onExpandedChange = {},
                         placeholder = {
                             SharedSingleLinePlaceholderText(stringResource(SharedRes.string.search_products))
                         },

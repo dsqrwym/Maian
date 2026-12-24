@@ -37,3 +37,11 @@ plugins {
 }
 
 include(":shared", ":business", ":standard", ":enterprise", ":admin") // 包含的模块
+
+// Android 应用壳模块嵌套在各自的 KMP 模块目录下，但保持原有 Gradle 项目路径不变
+include(":standard-android")
+project(":standard-android").projectDir = file("standard/standard-android")
+include(":enterprise-android")
+project(":enterprise-android").projectDir = file("enterprise/enterprise-android")
+include(":admin-android")
+project(":admin-android").projectDir = file("admin/admin-android")

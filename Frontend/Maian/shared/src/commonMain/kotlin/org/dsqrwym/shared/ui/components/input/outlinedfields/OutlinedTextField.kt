@@ -3,8 +3,12 @@ package org.dsqrwym.shared.ui.components.input.outlinedfields
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Visibility
@@ -12,8 +16,10 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldLabelScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,13 +35,12 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import maian.shared.generated.resources.SharedRes
 import maian.shared.generated.resources.icon_content_description_lock
 import maian.shared.generated.resources.icon_content_description_password_toggle_visibility
 import org.dsqrwym.shared.ui.components.input.SharedSingleLinePlaceholderText
+import org.dsqrwym.shared.ui.components.input.rememberSynchronizedTextFieldState
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -104,7 +109,8 @@ fun MyOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     isPassword: Boolean = false,
     passwordVisibility: Boolean = false,
-    visualTransformation: VisualTransformation? = null,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
     imeAction: ImeAction = ImeAction.Unspecified,
     onImeAction: () -> Unit = {},
     keyBordType: KeyboardType? = null,
@@ -120,72 +126,111 @@ fun MyOutlinedTextField(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    val visualTransformation =
-        visualTransformation
-            ?: if (passwordVisibility) VisualTransformation.None else PasswordVisualTransformation()
-
-    OutlinedTextField(
-        enabled = enabled,
-        readOnly = readOnly,
-        modifier = modifier
-            .then(if (modifierFillMaxWidth) Modifier.fillMaxWidth() else Modifier)
-            .focusRequester(focusRequester)
-            .semantics(properties = semanticsPropertyReceiver),
+    val textFieldState = rememberSynchronizedTextFieldState(
         value = value,
         onValueChange = onValueChange,
-        label = labelText?.let {
-            {
-                Text(
-                    text = it,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        },
-        placeholder = placeholderText?.let {
-            {
-                if (singleLine) {
-                    SharedSingleLinePlaceholderText(it)
-                } else {
-                    Text(it)
-                }
-            }
-        },
-        leadingIcon =
-            leadingIcon?.let {
-                {
-                    Icon(
-                        imageVector = leadingIcon,
-                        contentDescription = leadingIconContentDescription,
-                        tint = iconColor
-                    )
-                }
-            },
-        trailingIcon = trailingIcon,
-        isError = error != null,
-        singleLine = singleLine,
-        supportingText =
-            error?.let {
-                {
-                    Text(
-                        it,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            },
-        visualTransformation = if (isPassword) visualTransformation else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = keyBordType
-                ?: if (isPassword) KeyboardType.Password else KeyboardType.Email,
-            imeAction = imeAction
-        ),
-        keyboardActions = KeyboardActions(
-            onAny = { onImeAction() }
-        ),
-        interactionSource = interactionSource
     )
+
+    val fieldModifier = modifier
+        .then(if (modifierFillMaxWidth) Modifier.fillMaxWidth() else Modifier)
+        .focusRequester(focusRequester)
+        .semantics(properties = semanticsPropertyReceiver)
+
+    val fieldLabel: @Composable (TextFieldLabelScope.() -> Unit)? = labelText?.let { text ->
+        {
+            Text(
+                text = text,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+    val fieldPlaceholder: @Composable (() -> Unit)? = placeholderText?.let { text ->
+        {
+            if (singleLine) {
+                SharedSingleLinePlaceholderText(text)
+            } else {
+                Text(text)
+            }
+        }
+    }
+    val fieldLeadingIcon: @Composable (() -> Unit)? = leadingIcon?.let { icon ->
+        {
+            Icon(
+                imageVector = icon,
+                contentDescription = leadingIconContentDescription,
+                tint = iconColor
+            )
+        }
+    }
+    val fieldSupportingText: @Composable (() -> Unit)? = error?.let { errorText ->
+        {
+            Text(
+                text = errorText,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+    val keyboardOptions = KeyboardOptions(
+        keyboardType = keyBordType
+            ?: if (isPassword) KeyboardType.Password else KeyboardType.Email,
+        imeAction = imeAction
+    )
+    val keyboardActionHandler = remember(onImeAction) {
+        KeyboardActionHandler { onImeAction() }
+    }
+    val effectiveInputTransformation = remember(readOnly, isPassword, inputTransformation) {
+        if (isPassword && readOnly) {
+            // Material3 1.13 的 OutlinedSecureTextField 暂无 readOnly 参数，这里通过 InputTransformation 拒绝所有修改
+            InputTransformation { revertAllChanges() }
+        } else {
+            inputTransformation
+        }
+    }
+
+    if (isPassword) {
+        OutlinedSecureTextField(
+            state = textFieldState,
+            modifier = fieldModifier,
+            enabled = enabled,
+            label = fieldLabel,
+            placeholder = fieldPlaceholder,
+            leadingIcon = fieldLeadingIcon,
+            trailingIcon = trailingIcon,
+            supportingText = fieldSupportingText,
+            isError = error != null,
+            textObfuscationMode = if (passwordVisibility) {
+                TextObfuscationMode.Visible
+            } else {
+                TextObfuscationMode.Hidden
+            },
+            inputTransformation = effectiveInputTransformation,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = keyboardActionHandler,
+            interactionSource = interactionSource,
+        )
+    } else {
+        OutlinedTextField(
+            state = textFieldState,
+            modifier = fieldModifier,
+            enabled = enabled,
+            readOnly = readOnly,
+            label = fieldLabel,
+            placeholder = fieldPlaceholder,
+            leadingIcon = fieldLeadingIcon,
+            trailingIcon = trailingIcon,
+            supportingText = fieldSupportingText,
+            isError = error != null,
+            inputTransformation = inputTransformation,
+            outputTransformation = outputTransformation,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = keyboardActionHandler,
+            lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.Default,
+            interactionSource = interactionSource,
+        )
+    }
 }
 
 

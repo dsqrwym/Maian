@@ -12,7 +12,7 @@ import com.patrykandpatrick.vico.compose.cartesian.CartesianDrawingContext
 import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
-import com.patrykandpatrick.vico.compose.cartesian.data.columnSeries
+import com.patrykandpatrick.vico.compose.cartesian.data.columnModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.ColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.marker.DefaultCartesianMarker
@@ -43,7 +43,7 @@ internal fun DailyOrdersChart(items: List<DashboardRevenueTrendItem>) {
     val modelProducer = remember { CartesianChartModelProducer() }
     LaunchedEffect(items) {
         modelProducer.runTransaction {
-            columnSeries {
+            columnModel {
                 series(
                     x = items.indices.map { it },
                     y = items.map { it.orderCount },
@@ -113,8 +113,8 @@ internal fun rememberDashboardDailyOrdersLayer(): ColumnCartesianLayer {
     )
     return rememberColumnCartesianLayer(
         columnProvider = ColumnCartesianLayer.ColumnProvider.series(totalOrdersColumn, acceptedOrdersColumn),
-        columnCollectionSpacing = 18.dp,
-        mergeMode = { ColumnCartesianLayer.MergeMode.Grouped(columnSpacing = 4.dp) },
+        groupSpacing = 18.dp,
+        stackSpacing = 4.dp,
         dataLabel = dataLabel,
         dataLabelValueFormatter = remember { CartesianValueFormatter.decimal(decimalCount = 0) },
         rangeProvider = remember { DashboardColumnRangeProvider },

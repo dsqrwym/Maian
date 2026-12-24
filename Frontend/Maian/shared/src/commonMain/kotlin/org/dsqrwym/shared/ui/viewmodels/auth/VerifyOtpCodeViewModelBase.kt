@@ -35,6 +35,7 @@ open class VerifyOtpCodeViewModelBase(
 ) : ViewModel() {
     companion object {
         private const val CODE_RESEND_COOLDOWN_SECONDS = 60
+        private const val OTP_CODE_LENGTH = 6
         private val codeResendCooldownEndsAtSeconds = mutableMapOf<String, Long>()
     }
 
@@ -105,11 +106,17 @@ open class VerifyOtpCodeViewModelBase(
 
     fun updateCode(code: String) {
         this.code = code
+        // 完整性直接由实际长度推导，避免与外部传入的 isComplete 状态不一致
+        codeIsComplete = code.length == OTP_CODE_LENGTH
         codeError = if (!codeIsComplete) SharedRes.string.reset_fill_otp else null
     }
 
     fun updateCode(isComplete: Boolean) {
-        this.codeIsComplete = isComplete
+        // 仅在输入确实满位时才生效，防止未输满时误触 IME Done 绕过步骤校验
+        if (isComplete && code.length == OTP_CODE_LENGTH) {
+            this.codeIsComplete = true
+            codeError = null
+        }
     }
 
     open fun sendCode() {

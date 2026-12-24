@@ -37,3 +37,6 @@
 
 # ---------- Android components ----------
 -keep class org.dsqrwym.shared.ui.components.buttons.AutoTorchCaptureActivity { *; }
+
+# ---------- 从原 shared/proguard-rules.pro 合并：保留 shared 模块（供 app 最终 R8 使用） ----------
+-keep class org.dsqrwym.shared.** { *; }

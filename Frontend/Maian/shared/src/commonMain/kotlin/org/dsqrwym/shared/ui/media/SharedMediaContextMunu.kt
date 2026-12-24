@@ -41,24 +41,24 @@ fun SharedMediaContextMenu(
         ModalBottomSheet(onDismissRequest = onDismiss) {
             if (enableCopy) {
                 ListItem(
-                    headlineContent = { Text(copyText) },
                     leadingContent = {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = copyText)
                     },
                     modifier = Modifier.combinedClickable(onClick = {
                         onCopy()
                         onDismiss()
-                    })
+                    }),
+                    content = { Text(copyText) }
                 )
             }
             if (enableSave) {
                 ListItem(
-                    headlineContent = { Text(saveText) },
                     leadingContent = { Icon(Icons.Outlined.Download, contentDescription = saveText) },
                     modifier = Modifier.combinedClickable(onClick = {
                         onSave()
                         onDismiss()
-                    })
+                    }),
+                    content = { Text(saveText) }
                 )
             }
         }

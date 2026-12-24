@@ -41,7 +41,7 @@ private class NativeOrderPdfPlatformService : SharedOrderPdfPlatformService {
         try {
             val targetFile = FileKit.openFileSaver(
                 suggestedName = orderPdfSuggestedName(fileName),
-                extension = "pdf",
+                defaultExtension = "pdf",
                 dialogSettings = FileKitDialogSettings(),
             ) ?: return SharedOrderPdfPlatformResult.Canceled
 

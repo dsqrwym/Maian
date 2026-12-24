@@ -30,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -80,6 +79,7 @@ import org.dsqrwym.shared.paging.isRefreshing
 import org.dsqrwym.shared.ui.components.buttons.SharedCloseButton
 import org.dsqrwym.shared.ui.components.containers.UiState
 import org.dsqrwym.shared.ui.components.icon.SharedCloseIcon
+import org.dsqrwym.shared.ui.components.input.SharedSearchBarInputField
 import org.dsqrwym.shared.ui.components.input.SharedSingleLinePlaceholderText
 import org.dsqrwym.shared.ui.components.input.selector.RemoteSearchableSelectorConfig
 import org.dsqrwym.shared.ui.components.input.selector.SearchableSelectorRemote
@@ -145,13 +145,11 @@ fun CategoriesListScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    SearchBarDefaults.InputField(
+                    SharedSearchBarInputField(
                         modifier = Modifier.weight(0.8f),
                         query = searchQuery,
                         onQueryChange = viewModel::updateSearchQuery,
                         onSearch = { viewModel.refresh() },
-                        expanded = false,
-                        onExpandedChange = {},
                         placeholder = {
                             SharedSingleLinePlaceholderText(stringResource(SharedRes.string.search_category_name))
                         },

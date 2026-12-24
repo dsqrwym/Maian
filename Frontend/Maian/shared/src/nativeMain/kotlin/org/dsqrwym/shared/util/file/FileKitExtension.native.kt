@@ -15,7 +15,7 @@ actual suspend fun FileKit.saveFile(platformFile: PlatformFile): Boolean = withC
     try {
         val targetFile = FileKit.openFileSaver(
             suggestedName = platformFile.nameWithoutExtension,
-            extension = platformFile.extension,
+            defaultExtension = platformFile.extension,
             dialogSettings = FileKitDialogSettings()
         ) ?: return@withContext false
 

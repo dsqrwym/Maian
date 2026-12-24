@@ -39,7 +39,7 @@ import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
-import com.patrykandpatrick.vico.compose.cartesian.data.columnSeries
+import com.patrykandpatrick.vico.compose.cartesian.data.columnModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.ColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarkerController
@@ -105,7 +105,7 @@ internal fun TopProductsVicoChart(
     val modelProducer = remember { CartesianChartModelProducer() }
     LaunchedEffect(products) {
         modelProducer.runTransaction {
-            columnSeries {
+            columnModel {
                 series(
                     x = products.indices.map { it },
                     y = products.map { it.soldQuantity },
@@ -149,7 +149,7 @@ internal fun TopProductsVicoChart(
                 ),
                 marker = rememberDashboardCartesianMarker(markerValueFormatter),
                 fadingEdges = rememberFadingEdges(width = 20.dp),
-                getXStep = { 1.0 },
+                getXStep = { _, _, _ -> 1.0 },
                 markerController = CartesianMarkerController.rememberToggleOnTap(),
             ),
             modelProducer = modelProducer,
@@ -181,7 +181,7 @@ internal fun rememberDashboardTopProductsLayer(): ColumnCartesianLayer {
     )
     return rememberColumnCartesianLayer(
         columnProvider = ColumnCartesianLayer.ColumnProvider.series(column),
-        columnCollectionSpacing = 20.dp,
+        groupSpacing = 20.dp,
         dataLabel = dataLabel,
         dataLabelValueFormatter = remember { CartesianValueFormatter.decimal(decimalCount = 0) },
         rangeProvider = remember { DashboardColumnRangeProvider },

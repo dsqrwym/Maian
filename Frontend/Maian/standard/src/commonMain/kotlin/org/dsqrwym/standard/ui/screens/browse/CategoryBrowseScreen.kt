@@ -27,6 +27,7 @@ import org.dsqrwym.shared.ui.components.category.SharedCategoryPathRow
 import org.dsqrwym.shared.ui.components.category.SharedCategoryRail
 import org.dsqrwym.shared.ui.components.category.SharedChildCategoryGrid
 import org.dsqrwym.shared.ui.components.dialog.SharedImageViewDialog
+import org.dsqrwym.shared.ui.components.input.SharedSearchBarInputField
 import org.dsqrwym.shared.ui.components.input.SharedSingleLinePlaceholderText
 import org.dsqrwym.shared.ui.components.product.SharedProductWaterfall
 import org.dsqrwym.shared.ui.components.product.SharedReadOnlyProductCard
@@ -87,13 +88,11 @@ fun CategoryBrowseScreen(
                     data = wholesalerData,
                     onExit = onClearWholesalerScope ?: {},
                 )
-                SearchBarDefaults.InputField(
+                SharedSearchBarInputField(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     query = categorySearchText,
                     onQueryChange = viewModel::updateCategorySearchText,
                     onSearch = { viewModel.refreshCategorySearch() },
-                    expanded = false,
-                    onExpandedChange = {},
                     placeholder = {
                         SharedSingleLinePlaceholderText(stringResource(SharedRes.string.search_categories))
                     },

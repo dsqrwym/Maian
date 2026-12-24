@@ -3,6 +3,7 @@ package org.dsqrwym.shared.util.formatter
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
@@ -59,13 +60,13 @@ fun Long.toIsoDateFromUtcMillis(): String =
 
 @OptIn(ExperimentalTime::class)
 fun todayUtcMillis(): Long {
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val today = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
     return today.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 }
 
 @OptIn(ExperimentalTime::class)
 fun defaultOrderHistoryDateRange(days: Int = 30): Pair<String, String> {
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val today = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
     return today.minus(DatePeriod(days = days)).toString() to today.toString()
 }
 

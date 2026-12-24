@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -379,6 +380,16 @@ private fun OrderAmountRangeSlider(
             )
         )
     }
+    val rangeSliderState = remember(sliderMin, sliderMax) {
+        RangeSliderState(
+            startValue = amountRange.start,
+            endValue = amountRange.endInclusive,
+            steps = 0,
+            trackRange = sliderMin..sliderMax,
+        )
+    }
+    rangeSliderState.startValue = amountRange.start
+    rangeSliderState.endValue = amountRange.endInclusive
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -421,7 +432,7 @@ private fun OrderAmountRangeSlider(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         RangeSlider(
-            value = amountRange,
+            state = rangeSliderState,
             onValueChange = {
                 amountRange = it.start.coerceIn(sliderMin, sliderMax)..it.endInclusive.coerceIn(
                     sliderMin,
@@ -437,7 +448,6 @@ private fun OrderAmountRangeSlider(
                     ),
                 )
             },
-            valueRange = sliderMin..sliderMax,
         )
     }
 }

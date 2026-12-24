@@ -29,14 +29,19 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -44,7 +49,9 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.*
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -72,8 +79,6 @@ import kotlinx.coroutines.delay
  *             OTP输入字符串
  * @param mask The symbol used for masking (default: "•")
  *             用于掩码的符号（默认："•"）
- * @param visualTransformation Visual transformation logic, defaults to password style
- *                            视觉转换逻辑，默认为密码样式
  * @param shouldShowCursor Whether the cursor should be displayed
  *                         是否应显示光标
  * @param isFocused Whether this specific box is focused (cursor is here)
@@ -93,7 +98,6 @@ internal fun CharacterContainer(
     index: Int,
     text: String,
     mask: String = "•",
-    visualTransformation: VisualTransformation = PasswordVisualTransformation(),
     shouldShowCursor: Boolean,
     isFocused: Boolean,
     isTextFieldFocused: Boolean,
@@ -117,8 +121,7 @@ internal fun CharacterContainer(
     val character = if (index < text.length) text[index].toString() else ""
     // 判断是否显示掩码
     val displayChar = when {
-        visualTransformation is PasswordVisualTransformation &&
-                index < text.length &&
+        index < text.length &&
                 (index < text.length - 1 || !showLastCharPlain) -> mask // ⬅ 掩码条件
         else -> character
     }
@@ -203,8 +206,6 @@ internal fun CharacterContainer(
  *                是否启用输入（如果为false，则禁用交互和颜色）
  * @param shouldShowCursor Whether to show a cursor in the focused box
  *                         是否在聚焦的框中显示光标
- * @param visualTransformation Optional visual transformation (e.g., password masking)
- *                            可选的视觉转换（例如，密码掩码）
  * @param mask Symbol used to mask characters (default: •)
  *             用于掩码字符的符号（默认：•）
  * @param maskDelay Delay in milliseconds before the last typed character is masked again
@@ -222,7 +223,6 @@ fun OtpInputField(
     errorMessage: String? = null,
     enabled: Boolean = true,
     shouldShowCursor: Boolean = false,
-    visualTransformation: VisualTransformation = PasswordVisualTransformation(),
     mask: String = "•",
     maskDelay: Long = 800,
     onOtpModified: (String, Boolean) -> Unit,
@@ -235,14 +235,31 @@ fun OtpInputField(
     var showLastCharPlain by remember { mutableStateOf(false) }
     // 当前的 OTP 文本（仅用于触发掩码延时效果）
     var currentText by remember { mutableStateOf("") }
-    // TextField 的值和光标位置控制
-    var textFieldValue by remember { mutableStateOf(otpTextFieldValue) }
 
-    LaunchedEffect(Unit) {
-        if (textFieldValue.text.length > otpLength) {
-            textFieldValue = textFieldValue.copy(textFieldValue.text.takeLast(otpLength))
+    val currentOnOtpModified by rememberUpdatedState(onOtpModified)
+    val textFieldState = rememberSynchronizedTextFieldState(
+        value = otpTextFieldValue.text.take(otpLength),
+        onValueChange = { text ->
+            currentOnOtpModified(text, text.length == otpLength)
+            if (text.isNotEmpty()) {
+                showLastCharPlain = true
+                currentText = text
+            } else {
+                showLastCharPlain = false
+            }
+        },
+    )
+    val inputTransformation = remember(otpLength) {
+        InputTransformation {
+            if (length > otpLength) {
+                delete(otpLength, length)
+            }
         }
     }
+    val keyboardActionHandler = remember(onDone) {
+        KeyboardActionHandler { onDone() }
+    }
+
     // 控制延时掩码：在输入字符后，延时一段时间后再次掩码最后一位
     LaunchedEffect(key1 = currentText) {
         if (currentText.isNotEmpty()) {
@@ -252,46 +269,46 @@ fun OtpInputField(
     }
     Column(modifier = modifier) {
         BasicTextField(
-            modifier = modifier.semantics {
+            state = textFieldState,
+            modifier = Modifier.semantics {
                 contentType = ContentType.SmsOtpCode
             }.widthIn(min = (41 * otpLength).dp).focusRequester(focusRequester),
-            value = textFieldValue,
-            readOnly = !enabled,
-            onValueChange = {
-                if (it.text.length <= otpLength) {
-                    textFieldValue = it
-                    onOtpModified(it.text, it.text.length == otpLength)
-                    if (it.text.isNotEmpty()) {
-                        showLastCharPlain = true
-                        currentText = it.text
-                        // 延迟后隐藏最后一位字符
-                    }
-                }
-            },
+            enabled = enabled,
+            inputTransformation = inputTransformation,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.NumberPassword,
                 imeAction = ImeAction.Done
             ),
-            keyboardActions = KeyboardActions(
-                onDone = { onDone() }
-            ),
+            onKeyboardAction = keyboardActionHandler,
+            lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactionSource,
-            visualTransformation = visualTransformation,
-            decorationBox = {
-                Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    repeat(otpLength) { index ->
-                        CharacterContainer(
-                            index = index,
-                            text = textFieldValue.text,
-                            mask = mask,
-                            shouldShowCursor = shouldShowCursor,
-                            isTextFieldFocused = isTextFieldFocused,
-                            isFocused = index == textFieldValue.selection.start,
-                            isEnabled = enabled,
-                            hasError = enabled && errorMessage != null,
-                            showLastCharPlain = showLastCharPlain,
-                        )
-                        //Spacer(modifier = Modifier.width(8.dp))
+            decorator = TextFieldDecorator { innerTextField ->
+                Box {
+                    val text = textFieldState.text.toString()
+                    val selectionStart = textFieldState.selection.start
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        repeat(otpLength) { index ->
+                            CharacterContainer(
+                                index = index,
+                                text = text,
+                                mask = mask,
+                                shouldShowCursor = shouldShowCursor,
+                                isTextFieldFocused = isTextFieldFocused,
+                                isFocused = index == selectionStart,
+                                isEnabled = enabled,
+                                hasError = enabled && errorMessage != null,
+                                showLastCharPlain = showLastCharPlain,
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier.matchParentSize().alpha(0f)
+                    ) {
+                        innerTextField()
                     }
                 }
             }

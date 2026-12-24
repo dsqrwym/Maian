@@ -24,6 +24,7 @@ import org.dsqrwym.shared.network.ApiConfig
 import org.dsqrwym.shared.ui.components.buttons.SharedCloseButton
 import org.dsqrwym.shared.ui.components.dialog.SharedImageViewDialog
 import org.dsqrwym.shared.ui.components.icon.SharedCloseIcon
+import org.dsqrwym.shared.ui.components.input.SharedSearchBarInputField
 import org.dsqrwym.shared.ui.components.input.SharedSingleLinePlaceholderText
 import org.dsqrwym.shared.ui.components.input.selector.Selector
 import org.dsqrwym.shared.ui.components.input.selector.SelectorConfig
@@ -92,13 +93,11 @@ fun WholesalersScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SearchBarDefaults.InputField(
+                    SharedSearchBarInputField(
                         modifier = Modifier.weight(1f),
                         query = viewModel.searchText,
                         onQueryChange = viewModel::updateSearchText,
                         onSearch = { viewModel.submitSearch() },
-                        expanded = false,
-                        onExpandedChange = {},
                         placeholder = {
                             SharedSingleLinePlaceholderText(stringResource(StandardRes.string.search_wholesalers))
                         },

@@ -6,6 +6,6 @@ plugins {
     alias(libs.plugins.composeMultiplatform) apply false
     alias(libs.plugins.composeCompiler) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
-    //alias(libs.plugins.android.kotlin.multiplatform.library) apply false 之后再改
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     // apply false 代表声明插件给子模块定义版本而不是将自己变为插件
 }

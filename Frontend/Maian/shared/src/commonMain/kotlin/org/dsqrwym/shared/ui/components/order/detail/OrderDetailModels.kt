@@ -16,7 +16,6 @@ import maian.shared.generated.resources.parties
 import maian.shared.generated.resources.shipping_address
 import maian.shared.generated.resources.status_actions
 import org.dsqrwym.shared.data.orders.dto.SharedOrderDetail
-import ua.wwind.table.config.PinnedSide
 import org.jetbrains.compose.resources.StringResource
 
 enum class OrderDetailTab(
@@ -44,8 +43,7 @@ data class OrderItemsTableData(
 )
 
 data class OrderItemsTablePinning(
-    val pinnedColumnsCount: Int,
-    val pinnedColumnsSide: PinnedSide,
+    val pinnedStartCount: Int,
     val initialOrder: List<OrderItemColumn> = OrderItemColumn.entries,
 )
 

@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -62,6 +61,7 @@ import org.dsqrwym.shared.paging.isAppendingOrPrepending
 import org.dsqrwym.shared.paging.isEmptyResult
 import org.dsqrwym.shared.paging.isRefreshing
 import org.dsqrwym.shared.ui.components.buttons.SharedCloseButton
+import org.dsqrwym.shared.ui.components.input.SharedSearchBarInputField
 import org.dsqrwym.shared.ui.components.input.SharedSingleLinePlaceholderText
 import org.dsqrwym.shared.ui.components.placeholder.SharedNotFoundPlaceholder
 import org.dsqrwym.shared.ui.components.scaffold.SharedTransparentScaffold
@@ -249,13 +249,11 @@ fun OrderHistoryContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    SearchBarDefaults.InputField(
+                    SharedSearchBarInputField(
                         modifier = Modifier.weight(0.8f),
                         query = searchQuery,
                         onQueryChange = onSearchChange,
                         onSearch = { onSearch() },
-                        expanded = false,
-                        onExpandedChange = {},
                         placeholder = {
                             SharedSingleLinePlaceholderText(searchPlaceholder)
                         },

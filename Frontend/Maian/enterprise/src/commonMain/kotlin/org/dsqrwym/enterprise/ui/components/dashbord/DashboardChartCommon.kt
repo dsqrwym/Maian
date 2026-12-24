@@ -118,7 +118,7 @@ internal fun DashboardCartesianChart(
                 marker = marker,
                 legend = legend,
                 fadingEdges = fadingEdges,
-                getXStep = { 1.0 },
+                getXStep = { _, _, _ -> 1.0 },
                 markerController = markerController,
             ),
             modelProducer = modelProducer,

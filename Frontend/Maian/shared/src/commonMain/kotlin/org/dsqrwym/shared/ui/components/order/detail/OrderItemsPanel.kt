@@ -28,10 +28,8 @@ import org.dsqrwym.shared.util.navigation.WindowWidthSizeClass
 import org.dsqrwym.shared.util.navigation.calculateWindowSizeClass
 import org.dsqrwym.shared.util.uawwindtablekmp.cellWithModifier
 import org.jetbrains.compose.resources.stringResource
-import ua.wwind.table.ExperimentalTableApi
 import ua.wwind.table.ReadonlyColumnBuilder
 import ua.wwind.table.Table
-import ua.wwind.table.config.PinnedSide
 import ua.wwind.table.config.SelectionMode
 import ua.wwind.table.config.TableSettings
 import ua.wwind.table.data.SortOrder
@@ -39,7 +37,6 @@ import ua.wwind.table.state.SortState
 import ua.wwind.table.state.rememberTableState
 import ua.wwind.table.tableColumns
 
-@OptIn(ExperimentalTableApi::class)
 @Composable
 fun OrderItemsPanel(
     order: SharedOrderDetail,
@@ -239,8 +236,7 @@ fun OrderItemsPanel(
             stripedRows = true,
             selectionMode = SelectionMode.None,
             enableDragToScroll = true,
-            pinnedColumnsCount = pinning.pinnedColumnsCount,
-            pinnedColumnsSide = pinning.pinnedColumnsSide,
+            pinnedStartCount = pinning.pinnedStartCount,
             showFooter = true,
             footerPinned = true,
         ),
@@ -268,18 +264,15 @@ fun OrderItemsPanel(
 fun orderItemsTablePinning(widthSizeClass: WindowWidthSizeClass): OrderItemsTablePinning =
     when (widthSizeClass) {
         WindowWidthSizeClass.Compact -> OrderItemsTablePinning(
-            pinnedColumnsCount = 0,
-            pinnedColumnsSide = PinnedSide.Left,
+            pinnedStartCount = 0,
         )
 
         WindowWidthSizeClass.Medium -> OrderItemsTablePinning(
-            pinnedColumnsCount = 1,
-            pinnedColumnsSide = PinnedSide.Left,
+            pinnedStartCount = 1,
         )
 
         WindowWidthSizeClass.Expanded -> OrderItemsTablePinning(
-            pinnedColumnsCount = 4,
-            pinnedColumnsSide = PinnedSide.Left,
+            pinnedStartCount = 4,
             initialOrder = listOf(
                 OrderItemColumn.ProductName,
                 OrderItemColumn.Subtotal,

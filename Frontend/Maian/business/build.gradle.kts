@@ -1,5 +1,4 @@
 
-import com.android.build.api.dsl.LibraryExtension
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -8,7 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // ---------------------------
 plugins {
     alias(libs.plugins.kotlinMultiplatform)     // Kotlin多平台支持
-    alias(libs.plugins.androidLibrary)          // 用来表明自己是Android库模块插件
+    alias(libs.plugins.android.kotlin.multiplatform.library) // Android KMP 库插件
     alias(libs.plugins.composeMultiplatform)    // Compose跨平台UI框架
     alias(libs.plugins.composeCompiler)         // Compose编译器集成
     alias(libs.plugins.kotlinxSerialization)
@@ -18,13 +17,31 @@ plugins {
 // Kotlin多平台配置
 // ---------------------------
 kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xcontext-parameters")
-    }
     // Android目标配置
-    androidTarget {
+    android {
+        namespace = "org.dsqrwym.business"    // 包名唯一标识
+        compileSdk {
+            version = release(
+                libs.versions.android.compileSdk.get().toInt()
+            ) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()     // 最低支持版本
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)     // 强制使用Java 21字节码
+        }
+        androidResources {
+            enable = true
+        }
+        packaging {
+            resources {
+                // 排除冲突的元数据文件
+                excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            }
+        }
+        optimization {
+            consumerKeepRules.files(project.file("consumer-rules.pro"))
         }
     }
 
@@ -63,7 +80,7 @@ kotlin {
     // ---------------------------
     sourceSets {
         // 桌面平台专属配置
-        val desktopMain by getting
+        val desktopMain = getByName("desktopMain")
 
         nativeMain.dependencies {
             implementation(project(":shared"))
@@ -75,7 +92,7 @@ kotlin {
         }
 
         // 公共主源码集（跨平台共享）
-        val commonMain by getting
+        val commonMain = getByName("commonMain")
 
         commonMain.dependencies {
             api(libs.table.core)
@@ -103,54 +120,6 @@ kotlin {
             implementation(project(":shared"))
         }
     }
-}
-
-// ---------------------------
-// Android专属配置
-// ---------------------------
-extensions.configure<LibraryExtension>("android") {
-    namespace = "org.dsqrwym.business"    // 包名唯一标识
-    compileSdk = libs.versions.android.compileSdk.get().toInt() // 编译SDK版本
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()     // 最低支持版本
-        testOptions.targetSdk = libs.versions.android.targetSdk.get().toInt()   // 测试目标版本
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    // 资源打包配置
-    packaging {
-        resources {
-            // 排除冲突的元数据文件
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-
-    // 构建类型配置
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = true   // 同时触发 Shrinking + Optimization + Obfuscation
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-                "consumer-rules.pro"
-            )
-        }
-    }
-
-    // Java版本兼容性
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-}
-
-// ---------------------------
-// 开发调试依赖
-// ---------------------------
-dependencies {
-    implementation(libs.ktor.client.auth)
-    debugImplementation(libs.ui.tooling) // Compose UI调试工具
 }
 
 // ---------------------------

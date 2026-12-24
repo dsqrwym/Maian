@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
-import com.patrykandpatrick.vico.compose.cartesian.data.lineSeries
+import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLine
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
@@ -32,7 +32,7 @@ internal fun RevenueTrendChart(items: List<DashboardRevenueTrendItem>) {
     val modelProducer = remember { CartesianChartModelProducer() }
     LaunchedEffect(items) {
         modelProducer.runTransaction {
-            lineSeries {
+            lineModel {
                 series(
                     x = items.indices.map { it },
                     y = items.map { it.revenue.toDouble() },

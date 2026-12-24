@@ -1,4 +1,4 @@
-﻿package org.dsqrwym.enterprise.ui.screens.products
+package org.dsqrwym.enterprise.ui.screens.products
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -73,6 +72,7 @@ import org.dsqrwym.shared.ui.components.containers.UiState
 import org.dsqrwym.shared.ui.components.dialog.SharedConfirmDeleteDialog
 import org.dsqrwym.shared.ui.components.dialog.SharedImageViewDialog
 import org.dsqrwym.shared.ui.components.icon.SharedCloseIcon
+import org.dsqrwym.shared.ui.components.input.SharedSearchBarInputField
 import org.dsqrwym.shared.ui.components.input.SharedSingleLinePlaceholderText
 import org.dsqrwym.shared.ui.components.input.selector.RemoteSearchableSelectorConfig
 import org.dsqrwym.shared.ui.components.input.selector.SearchableSelectorRemote
@@ -88,9 +88,8 @@ import org.dsqrwym.shared.ui.overlay.transparentDialogProperties
 import org.dsqrwym.shared.util.navigation.WindowWidthSizeClass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import ua.wwind.table.ExperimentalTableApi
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTableApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductsListScreen(
     viewModel: ProductsListViewModel = koinViewModel(),
@@ -152,13 +151,11 @@ fun ProductsListScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    SearchBarDefaults.InputField(
+                    SharedSearchBarInputField(
                         modifier = Modifier.weight(0.8f),
                         query = searchQuery,
                         onQueryChange = viewModel::updateSearchQuery,
                         onSearch = { viewModel.refresh() },
-                        expanded = false,
-                        onExpandedChange = {},
                         placeholder = {
                             SharedSingleLinePlaceholderText(stringResource(SharedRes.string.search_products))
                         },

@@ -22,3 +22,7 @@
 
 # ---------- Compose Multiplatform generated resources ----------
 -keep class maian.business.generated.resources.** { *; }
+
+# ---------- 从原 business/proguard-rules.pro 合并（供 app 最终 R8 使用） ----------
+-keep class org.dsqrwym.business.** { *; }
+-dontwarn org.dsqrwym.shared.**

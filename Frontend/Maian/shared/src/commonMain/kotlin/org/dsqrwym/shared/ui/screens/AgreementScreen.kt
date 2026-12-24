@@ -17,7 +17,7 @@ class Agreement {
         const val PRIVACY_POLICY_BASE_URL =
             "https://maian.dsqrwym.es/asset/Privacy-Policy/%s.html"
         const val USER_AGREEMENT_BASE_URL =
-            "https://maian.dsqrwym.es/asset/Privacy-Policy/%s.html"
+            "https://maian.dsqrwym.es/asset/User-Agreement/%s.html"
     }
 }
 

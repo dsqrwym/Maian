@@ -76,9 +76,7 @@ import org.dsqrwym.shared.util.clipboard.SharedClipboardData
 import org.dsqrwym.shared.util.modifier.copyOnInteraction
 import org.dsqrwym.shared.util.modifier.placeholderWithShimmer
 import org.jetbrains.compose.resources.stringResource
-import ua.wwind.table.ExperimentalTableApi
 import ua.wwind.table.Table
-import ua.wwind.table.config.PinnedSide
 import ua.wwind.table.config.SelectionMode
 import ua.wwind.table.config.TableSettings
 import ua.wwind.table.data.SortOrder
@@ -102,7 +100,7 @@ enum class ProductColumn {
     Actions         // 操作
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTableApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
 @Composable
 fun ProductTableView(
     modifier: Modifier = Modifier,
@@ -465,8 +463,7 @@ fun ProductTableView(
             stripedRows = true,
             selectionMode = SelectionMode.None,
             enableDragToScroll = true,
-            pinnedColumnsCount = 2,
-            pinnedColumnsSide = PinnedSide.Left,
+            pinnedStartCount = 2,
         )
     )
 

@@ -29,7 +29,7 @@ MaiAn 前端基于 **Kotlin Multiplatform** 与 **Compose Multiplatform**，支�
 
 ## Plataformas objetivo / Target Platforms / 目标平台
 
-- **Android** — minSdk 24, compileSdk 37
+- **Android** — minSdk 24, compileSdk 37.1
 - **iOS**
 - **Desktop** (JVM / Swing)
 - **Web** (Kotlin/Wasm)
@@ -40,16 +40,16 @@ MaiAn 前端基于 **Kotlin Multiplatform** 与 **Compose Multiplatform**，支�
 
 | Dependencia | Versión |
 |---|---|
-| Kotlin | `2.3.21` |
-| Compose Multiplatform | `1.11.0` |
-| Android Gradle Plugin | `9.2.1` |
-| Ktor | `3.5.0` |
-| Koin | `4.2.1` |
+| Kotlin | `2.5.0` |
+| Compose Multiplatform | `1.13.0` |
+| Android Gradle Plugin | `9.5.3` |
+| Ktor | `3.6.3` |
+| Koin | `4.2.2` |
 | Kotlinx Coroutines | `1.11.0` |
-| Kotlinx Serialization JSON | `1.11.0` |
-| Kotlinx DateTime | `0.8.0` |
-| Coil 3 | `3.4.0` |
-| Haze | `2.0.0-alpha02` |
+| Kotlinx Serialization JSON | `1.13.0` |
+| Kotlinx DateTime | `0.9.1` |
+| Coil 3 | `3.7.0` |
+| Haze | `2.3.0` |
 
 ---
 

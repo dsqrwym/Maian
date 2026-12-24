@@ -7,8 +7,7 @@ import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
 import io.github.vinceglb.filekit.dialogs.openFileSaver
 import io.github.vinceglb.filekit.write
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import org.dsqrwym.shared.util.platform.AppContextProvider
 import java.io.File
 import java.io.FileOutputStream
@@ -46,6 +45,9 @@ private class AndroidOrderPdfPlatformService : SharedOrderPdfPlatformService {
     } catch (e: ActivityNotFoundException) {
         SharedOrderPdfPlatformResult.Failed(e.message)
     } catch (e: Exception) {
+        if (e is CancellationException) {
+            currentCoroutineContext().ensureActive()
+        }
         SharedOrderPdfPlatformResult.Failed(e.message)
     }
 
@@ -56,7 +58,7 @@ private class AndroidOrderPdfPlatformService : SharedOrderPdfPlatformService {
         val targetFile = withContext(Dispatchers.Main) {
             FileKit.openFileSaver(
                 suggestedName = orderPdfSuggestedName(fileName),
-                extension = "pdf",
+                defaultExtension = "pdf",
                 dialogSettings = FileKitDialogSettings(),
             )
         } ?: return SharedOrderPdfPlatformResult.Canceled
@@ -66,6 +68,9 @@ private class AndroidOrderPdfPlatformService : SharedOrderPdfPlatformService {
         }
         SharedOrderPdfPlatformResult.Completed
     } catch (e: Exception) {
+        if (e is CancellationException) {
+            currentCoroutineContext().ensureActive()
+        }
         SharedOrderPdfPlatformResult.Failed(e.message)
     }
 }
