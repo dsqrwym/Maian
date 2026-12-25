@@ -93,6 +93,10 @@ private external fun xhrUpload(
 @JsFun("(value) => encodeURIComponent(value)")
 private external fun encodeURIComponent(value: String): String
 
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("(xhr) => { try { xhr.abort(); } catch (e) {} }")
+private external fun abortXhr(xhr: JsAny)
+
 actual class SharedUploadApi actual constructor(
     val client: HttpClient
 ) {
@@ -157,29 +161,37 @@ actual class SharedUploadApi actual constructor(
         val url = buildUploadUrl(wholesalerId)
 
         return suspendCancellableCoroutine { continuation ->
-            xhrUpload(
+            val xhr = xhrUpload(
                 url = url,
                 formData = formData,
                 accessToken = SharedTokenStorage.getAccess(),
                 csrfToken = SharedTokenStorage.getCsrf(),
                 onProgress = { loaded, total ->
                     val realTotal = if (total > 0.0) total.toLong() else totalSize
-                    onProgress(loaded.toLong(), realTotal)
+                    onProgress(loaded.toLong(), realTotal.coerceAtLeast(0L))
                 },
                 onDone = { status, responseText ->
-                    continuation.resume(
-                        XhrUploadResult(
-                            status = status,
-                            responseText = responseText
+                    if (continuation.isActive) {
+                        continuation.resume(
+                            XhrUploadResult(
+                                status = status,
+                                responseText = responseText
+                            )
                         )
-                    )
+                    }
                 },
                 onError = { message ->
-                    continuation.resumeWithException(
-                        IllegalStateException(message)
-                    )
+                    if (continuation.isActive) {
+                        continuation.resumeWithException(
+                            IllegalStateException(message)
+                        )
+                    }
                 }
             )
+            // 协程被取消（例如从媒体列表删除正在上传的项）时中止浏览器端请求，避免后台继续传输
+            continuation.invokeOnCancellation {
+                abortXhr(xhr)
+            }
         }
     }
 

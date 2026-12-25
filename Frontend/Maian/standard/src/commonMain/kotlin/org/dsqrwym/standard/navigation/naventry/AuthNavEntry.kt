@@ -3,6 +3,7 @@ package org.dsqrwym.standard.navigation.naventry
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
@@ -22,6 +23,7 @@ import org.dsqrwym.shared.ui.animations.SharedAuthAnimation.WebExitTransition
 import org.dsqrwym.shared.ui.screens.Agreement.Companion.PRIVACY_POLICY_BASE_URL
 import org.dsqrwym.shared.ui.screens.Agreement.Companion.USER_AGREEMENT_BASE_URL
 import org.dsqrwym.shared.ui.screens.AgreementScreen
+import org.dsqrwym.shared.ui.screens.openAgreementLink
 import org.dsqrwym.shared.ui.screens.auth.ResetPasswordScreen
 import org.dsqrwym.shared.ui.viewmodels.MySnackbarViewModel
 import org.dsqrwym.shared.ui.viewmodels.auth.SharedResetPasswordViewModel
@@ -49,14 +51,24 @@ fun EntryProviderScope<NavKey>.authNavEntry(navViewModel: SharedNavigationState)
                 DefaultEnterTransition togetherWith DefaultExitTransition
             }
     ) {
+        val uriHandler = LocalUriHandler.current
+        val openInExternalBrowser = getPlatform().type == PlatformType.Desktop
         InitialScreen(
             onPrivacyPolicyClick = {
-                if (getPlatform().type != PlatformType.Desktop) {
+                openAgreementLink(
+                    baseUrl = PRIVACY_POLICY_BASE_URL,
+                    openInExternalBrowser = openInExternalBrowser,
+                    uriHandler = uriHandler,
+                ) {
                     navViewModel.navigate(SharedPrivacyPolicy)
                 }
             },
             onUserAgreementClick = {
-                if (getPlatform().type != PlatformType.Desktop) {
+                openAgreementLink(
+                    baseUrl = USER_AGREEMENT_BASE_URL,
+                    openInExternalBrowser = openInExternalBrowser,
+                    uriHandler = uriHandler,
+                ) {
                     navViewModel.navigate(SharedUserAgreement)
                 }
             },

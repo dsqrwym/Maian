@@ -6,12 +6,12 @@ import io.github.vinceglb.filekit.dialogs.openFileSaver
 import kotlinx.coroutines.*
 
 actual fun FileKit.saveImage(image: ByteArray, fileName: String) {
-    CoroutineScope(Dispatchers.IO).launch {
+    CoroutineScope(Dispatchers.Default).launch {
         FileKit.saveImageToGallery(image, fileName)
     }
 }
 
-actual suspend fun FileKit.saveFile(platformFile: PlatformFile): Boolean = withContext(Dispatchers.IO) {
+actual suspend fun FileKit.saveFile(platformFile: PlatformFile): Boolean = withContext(Dispatchers.Default) {
     try {
         val targetFile = FileKit.openFileSaver(
             suggestedName = platformFile.nameWithoutExtension,

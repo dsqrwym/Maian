@@ -46,7 +46,7 @@ actual class SharedUploadApi actual constructor(val client: HttpClient) {
         wholesalerId: String?,
         onProgress: (sent: Long, total: Long) -> Unit
     ): ApiResponse<SharedUploadFileResponse> {
-        val totalSize = file.size()
+        val totalSize = file.uploadSizeOrNull()
         val response = client.submitFormWithBinaryData(
             url = ApiConfig.FilePath.UPLOAD_FILE_RAW,
             formData = formData {
@@ -62,7 +62,6 @@ actual class SharedUploadApi actual constructor(val client: HttpClient) {
                             "form-data; name=\"file\"; filename=\"${file.name}\""
                         )
                         append(HttpHeaders.ContentType, ContentType.Application.OctetStream)
-                        append(HttpHeaders.ContentLength, totalSize.toString())
                     }
                 )
             }
@@ -70,7 +69,7 @@ actual class SharedUploadApi actual constructor(val client: HttpClient) {
             wholesalerId?.let { parameter("wholesalerId", it) }
 
             onUpload { sent, _ ->
-                onProgress(sent, totalSize)
+                onProgress(sent, totalSize ?: 0L)
             }
         }
 

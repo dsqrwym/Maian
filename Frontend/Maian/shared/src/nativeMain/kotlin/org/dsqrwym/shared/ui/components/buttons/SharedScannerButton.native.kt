@@ -16,23 +16,32 @@ actual fun SharedScannerButton(onResult: (String) -> Unit) {
 
     if (showScanner) {
         ScannerView(
-            codeTypes = BarcodeFormat.entries,
-            scannerUiOptions = null
+            codeTypes = listOf(
+                BarcodeFormat.FORMAT_QR_CODE,
+                BarcodeFormat.FORMAT_EAN_13,
+                BarcodeFormat.FORMAT_EAN_8,
+                BarcodeFormat.FORMAT_CODE_128,
+                BarcodeFormat.FORMAT_CODE_39,
+                BarcodeFormat.FORMAT_CODE_93,
+                BarcodeFormat.FORMAT_UPC_A,
+                BarcodeFormat.FORMAT_UPC_E,
+                BarcodeFormat.FORMAT_PDF417,
+                BarcodeFormat.FORMAT_AZTEC,
+                BarcodeFormat.FORMAT_DATA_MATRIX,
+                BarcodeFormat.FORMAT_ITF,
+                BarcodeFormat.FORMAT_CODABAR,
+            ),
         ) { result ->
             when (result) {
                 is BarcodeResult.OnSuccess -> {
+                    showScanner = false
                     onResult(sanitizeProductCode(result.barcode.data))
                 }
 
                 is BarcodeResult.OnFailed -> {
                     showScanner = false
                 }
-
-                is BarcodeResult.OnCanceled -> {
-                    showScanner = false
-                }
             }
-
         }
     }
 

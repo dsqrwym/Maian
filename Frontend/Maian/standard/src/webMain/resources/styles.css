@@ -7,3 +7,7 @@ html, body, #compose-root {
     padding: 0;
     overflow: hidden;
 }
+/* Keep embedded agreement/privacy WebView iframe above the Compose canvas. */
+iframe {
+    z-index: 20 !important;
+}
