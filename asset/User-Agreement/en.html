@@ -1,48 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="version" content="0.0.1">
+  <meta name="version" content="1.0.0">
   <script src="../javascript/sentVersion.js"></script>
-  <title>User Agreement - Version: 0.0.1</title>
-</head>
-
-<body>
-  <h1>User Agreement</h1>
-  <p>Welcome to our platform, a B2B system connecting distributors and retailers.</p>
-
-  <h2>Services</h2>
-  <ul>
-    <li>The desktop app provides inventory, product, order, customer, promotion, and reporting management, along with
-      automatic notifications.</li>
-    <li>The mobile app supports catalog browsing, order placement, order tracking, and geolocation.</li>
-    <li>Both versions include a real-time chat system for customer service and communication.</li>
-  </ul>
-
-  <h2>User Obligations</h2>
-  <ul>
-    <li>You must ensure that your registration information is accurate and use the platform lawfully.</li>
-    <li>You must not use the platform for any illegal activities or disrupt its operations.</li>
-  </ul>
-
-  <h2>Disclaimer</h2>
-  <p>The platform aims for service continuity but is not liable for interruptions due to force majeure.</p>
-
-  <p>Version: 0.0.1</p>
-</body>
-
-<script>
-  window.addEventListener("load", function () {
-    const meta = document.querySelector('meta[name="version"]');
-    if (meta && meta.content) {
-      window.parent.postMessage(
-        { type: "version", version: meta.content },
-        "*"
-      );
+  <title>Terms of Use (User Agreement) - Version: 1.0.0</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif; line-height: 1.68; color: #182433; background: #f4f7fb; }
+    main { max-width: 860px; margin: 0 auto; background: #ffffff; padding: 28px 24px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, .06); }
+    h1 { margin: 0 0 8px; font-size: 1.7em; line-height: 1.25; }
+    p.meta { margin: 0 0 20px; color: #5b6b80; font-size: .92em; }
+    h2 { margin: 1.45em 0 .45em; font-size: 1.12em; line-height: 1.35; }
+    p { margin: .5em 0; }
+    ul { margin: .4em 0; padding-left: 1.35em; }
+    li { margin: .35em 0; }
+    a { color: #065f9c; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #dce7f5; background: #07111f; }
+      main { background: #101b2d; box-shadow: none; }
+      p.meta { color: #9fb0c7; }
+      a { color: #7cc4ff; }
     }
-  });
-</script>
-
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Terms of Use (User Agreement)</h1>
+    <p class="meta">Maian · Version 1.0.0 · Last updated: 25 December 2026</p>
+      <h2>1. Nature of the service</h2>
+<p>Maian is a personal, non-commercial portfolio and demonstration project showcasing a B2B wholesale-distribution platform (Standard, Enterprise and Admin apps on web, desktop and mobile). It does not offer real sales, payments, shipping or binding transactions and may be changed, interrupted or reset at any time; data may be deleted without notice. Do not use it for production or business-critical purposes.</p>
+      <h2>2. Acceptance</h2>
+<p>By accessing, registering or using Maian you accept these terms and the Privacy Policy. If you do not agree or lack legal capacity, do not use it. You must be at least 18 years old or have full legal capacity.</p>
+      <h2>3. Accounts</h2>
+<p>Provide truthful information, keep credentials confidential and remain responsible for activity under your account. Report misuse to <a href="mailto:dsqrwym@gmail.com">dsqrwym@gmail.com</a>. We may suspend or delete accounts at any time.</p>
+      <h2>4. Acceptable use and user content</h2>
+<p>Do not violate law or third-party rights, attack, overload or scrape the service, bypass security, or upload malware, unlawful/offensive content or third-party personal data without consent. You retain ownership of your content and grant us a free, non-exclusive licence to store, process and display it solely to operate the demo; we may remove content.</p>
+      <h2>5. Intellectual property</h2>
+<p>Project code, design, texts and graphics belong to their author or licensors; open-source components follow their licences. No reverse engineering or redistribution except as permitted by law or licence.</p>
+      <h2>6. Third-party services</h2>
+<p>The service relies on third parties (GitHub Pages, hosting, database, email, IP geolocation). We do not control them and are not responsible for them; their own terms and privacy policies apply.</p>
+      <h2>7. Disclaimers</h2>
+<p>The service is provided "as is" and "as available", without warranties of availability, accuracy, completeness, security, merchantability or fitness for a particular purpose. It is a demonstration that may contain errors or be unavailable; any reliance is at your own risk.</p>
+      <h2>8. Limitation of liability</h2>
+<p>To the fullest extent permitted by Spanish/EU law, the author is not liable for indirect or consequential damages, loss of profit, business, reputation or data, or for interruptions or third-party causes. As the service is free, no monetary liability is assumed. Nothing excludes liability that cannot be excluded by law (including wilful misconduct or gross negligence, death or personal injury, or mandatory consumer rights).</p>
+      <h2>9. Indemnity</h2>
+<p>To the extent permitted by law, you agree to compensate the author for damages caused by your unlawful use, uploaded content or breach of these terms.</p>
+      <h2>10. Termination</h2>
+<p>You may stop using the service and request deletion of your account/data at any time. We may suspend or terminate access at any time. Clauses on intellectual property, disclaimer, liability, indemnity and governing law survive termination.</p>
+      <h2>11. Changes</h2>
+<p>We may update these terms; version and date will change. Continued use after publication means acceptance; if you disagree, stop using the service.</p>
+      <h2>12. Governing law and jurisdiction</h2>
+<p>Spanish law applies without prejudice to mandatory protections in your country of residence. Disputes are submitted to the courts of Spain or, for consumers, to the legally competent courts/their domicile. In case of discrepancy between translations, the Spanish version prevails without limiting mandatory consumer rights.</p>
+      <h2>13. Contact</h2>
+<p><a href="mailto:dsqrwym@gmail.com">dsqrwym@gmail.com</a></p>
+  </main>
+</body>
 </html>
